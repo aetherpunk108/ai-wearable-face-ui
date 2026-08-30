@@ -1,0 +1,11 @@
+{
+  "devices": {
+    "esp32-wearable-demo": {
+      "device_id":   "esp32-wearable-demo",
+      "name":        "Demo Wearable",
+      "description": "Example ESP32 wearable device",
+      "firmware":    "1.0.0",
+      "tags":        ["demo", "esp32"]
+    }
+  }
+}

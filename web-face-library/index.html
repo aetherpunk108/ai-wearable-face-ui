@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Wearable Face UI – Demo</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- Emotion name label -->
+  <div class="emotion-label" id="emotion-label">neutral</div>
+
+  <!-- Animated face -->
+  <div class="face-container" id="face"></div>
+
+  <!-- WebSocket status -->
+  <div class="ws-status">
+    <span class="ws-dot" id="ws-dot"></span>
+    <span id="ws-status-text">Disconnected</span>
+  </div>
+
+  <!-- Emotion control buttons -->
+  <div class="emotion-panel" id="emotion-panel"></div>
+
+  <!-- LLM text demo -->
+  <div class="chat-panel">
+    <h3>Emotion from text</h3>
+    <div class="chat-input-row">
+      <input class="chat-input" id="chat-input"
+             type="text" placeholder="Type any text to detect emotion…" />
+      <button class="chat-submit" id="chat-submit">Detect</button>
+    </div>
+    <div class="chat-result" id="chat-result"></div>
+  </div>
+
+  <script type="module">
+    import { FaceEngine }                        from './face-engine.js';
+    import { EMOTION_NAMES, extractEmotion }     from './emotion-definitions.js';
+
+    /* ── Face engine ──────────────────────────────────────────────── */
+    const face  = new FaceEngine('#face');
+    const label = document.getElementById('emotion-label');
+
+    function applyEmotion(name, opts = {}) {
+      face.setEmotion(name, opts);
+      label.textContent = name;
+      document.querySelectorAll('.emotion-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.emotion === name);
+      });
+    }
+
+    /* ── Emotion buttons ──────────────────────────────────────────── */
+    const panel = document.getElementById('emotion-panel');
+    for (const name of EMOTION_NAMES) {
+      const btn = document.createElement('button');
+      btn.className       = 'emotion-btn';
+      btn.dataset.emotion = name;
+      btn.textContent     = name;
+      btn.addEventListener('click', () => applyEmotion(name, { smooth: true }));
+      panel.appendChild(btn);
+    }
+
+    /* ── Text → emotion ───────────────────────────────────────────── */
+    const input  = document.getElementById('chat-input');
+    const submit = document.getElementById('chat-submit');
+    const result = document.getElementById('chat-result');
+
+    function detectAndApply() {
+      const text = input.value.trim();
+      if (!text) return;
+      const { emotion, confidence, intensity } = extractEmotion(text);
+      result.textContent =
+        `Detected: ${emotion} (confidence ${(confidence * 100).toFixed(0)}%, intensity ${intensity})`;
+      applyEmotion(emotion, { smooth: true, intensity });
+    }
+
+    submit.addEventListener('click', detectAndApply);
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') detectAndApply(); });
+
+    /* ── WebSocket (optional – connect to api-server) ─────────────── */
+    const wsDot  = document.getElementById('ws-dot');
+    const wsText = document.getElementById('ws-status-text');
+
+    function connectWS(url) {
+      if (!url) return;
+      wsDot.className  = 'ws-dot connecting';
+      wsText.textContent = 'Connecting…';
+      const ws = new WebSocket(url);
+      ws.onopen  = () => {
+        wsDot.className  = 'ws-dot connected';
+        wsText.textContent = 'Connected';
+      };
+      ws.onclose = () => {
+        wsDot.className  = 'ws-dot disconnected';
+        wsText.textContent = 'Disconnected';
+        setTimeout(() => connectWS(url), 5000);
+      };
+      ws.onerror = () => {
+        wsDot.className  = 'ws-dot disconnected';
+        wsText.textContent = 'Error';
+      };
+      ws.onmessage = e => {
+        try {
+          const msg = JSON.parse(e.data);
+          if (msg.emotion) {
+            applyEmotion(msg.emotion, {
+              smooth:    msg.smooth    !== undefined ? msg.smooth    : true,
+              intensity: msg.intensity !== undefined ? msg.intensity : 50,
+              duration:  msg.duration  !== undefined ? msg.duration  : 0,
+            });
+          }
+        } catch {
+          console.warn('WS: non-JSON message', e.data);
+        }
+      };
+    }
+
+    /* Auto-connect if ?ws=ws://... query param is present */
+    const wsParam = new URLSearchParams(location.search).get('ws');
+    if (wsParam) connectWS(wsParam);
+  </script>
+</body>
+</html>
