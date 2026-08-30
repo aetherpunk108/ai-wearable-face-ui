@@ -78,7 +78,10 @@ export class FaceEngine {
             this._holdTimer = null;
         }
         if (dur > 0) {
-            this._holdTimer = setTimeout(() => this.setEmotion('neutral'), dur);
+            // Clamp to a reasonable maximum (60 s) to prevent resource exhaustion
+            // from excessively large user-supplied durations.
+            const safeDur = Math.min(dur, 60000);
+            this._holdTimer = setTimeout(() => this.setEmotion('neutral'), safeDur);
         }
     }
 

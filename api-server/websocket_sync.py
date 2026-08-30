@@ -31,9 +31,10 @@ class ConnectionManager:
 
     def disconnect(self, device_id: str, websocket: WebSocket) -> None:
         if device_id in self._connections:
-            self._connections[device_id].discard(websocket) \
-                if hasattr(self._connections[device_id], 'discard') \
-                else self._connections[device_id].remove(websocket)
+            try:
+                self._connections[device_id].remove(websocket)
+            except ValueError:
+                pass
             if not self._connections[device_id]:
                 del self._connections[device_id]
 

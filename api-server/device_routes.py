@@ -60,7 +60,7 @@ async def list_devices():
 @router.post("/register", summary="Register a new device")
 async def register_device(info: DeviceInfo):
     reg = _load_registry()
-    reg["devices"][info.device_id] = info.dict()
+    reg["devices"][info.device_id] = info.model_dump()
     _save_registry(reg)
     logger.info("Registered device: %s", info.device_id)
     return {"status": "registered", "device_id": info.device_id}

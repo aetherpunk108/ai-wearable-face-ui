@@ -38,6 +38,25 @@ const BG_COLORS = {
   thinking:    '#0e1420',
 };
 
+const TARGETS = {
+  neutral:     { eyeHeight: 1.0,  mouthCurve:  0,    blush: 0,   sparkle: 0,   browLeft:  0,    browRight:  0    },
+  happy:       { eyeHeight: 0.85, mouthCurve:  1.0,  blush: 0.5, sparkle: 0.3, browLeft:  0.3,  browRight:  0.3  },
+  sad:         { eyeHeight: 0.75, mouthCurve: -0.8,  blush: 0,   sparkle: 0,   browLeft: -0.4,  browRight: -0.4  },
+  angry:       { eyeHeight: 0.7,  mouthCurve: -0.5,  blush: 0,   sparkle: 0,   browLeft: -1.0,  browRight: -1.0  },
+  surprised:   { eyeHeight: 1.4,  mouthCurve: -0.3,  blush: 0.2, sparkle: 0.1, browLeft:  1.0,  browRight:  1.0  },
+  love:        { eyeHeight: 0.9,  mouthCurve:  0.9,  blush: 0.9, sparkle: 0.8, browLeft:  0.4,  browRight:  0.4  },
+  confused:    { eyeHeight: 0.9,  mouthCurve: -0.2,  blush: 0,   sparkle: 0,   browLeft: -0.5,  browRight:  0.5  },
+  sleepy:      { eyeHeight: 0.3,  mouthCurve: -0.1,  blush: 0,   sparkle: 0,   browLeft: -0.2,  browRight: -0.2  },
+  excited:     { eyeHeight: 1.2,  mouthCurve:  1.2,  blush: 0.4, sparkle: 1.0, browLeft:  0.7,  browRight:  0.7  },
+  wink:        { eyeHeight: 1.0,  mouthCurve:  0.7,  blush: 0.3, sparkle: 0.1, browLeft:  0.2,  browRight:  0.6  },
+  playful:     { eyeHeight: 1.0,  mouthCurve:  0.6,  blush: 0.2, sparkle: 0.4, browLeft:  0.5,  browRight: -0.1  },
+  scared:      { eyeHeight: 1.5,  mouthCurve: -0.6,  blush: 0,   sparkle: 0,   browLeft:  0.8,  browRight:  0.8  },
+  bored:       { eyeHeight: 0.55, mouthCurve: -0.15, blush: 0,   sparkle: 0,   browLeft: -0.1,  browRight: -0.1  },
+  proud:       { eyeHeight: 0.85, mouthCurve:  0.8,  blush: 0.1, sparkle: 0.2, browLeft:  0.6,  browRight:  0.6  },
+  embarrassed: { eyeHeight: 0.7,  mouthCurve: -0.1,  blush: 1.0, sparkle: 0,   browLeft: -0.3,  browRight: -0.3  },
+  thinking:    { eyeHeight: 0.9,  mouthCurve:  0.1,  blush: 0,   sparkle: 0,   browLeft: -0.2,  browRight:  0.8  },
+};
+
 export default function FaceViewer({ emotion }) {
   const canvasRef = useRef(null);
   const animRef   = useRef(null);
@@ -51,25 +70,6 @@ export default function FaceViewer({ emotion }) {
   });
   const targetRef = useRef({ ...stateRef.current });
   const blinkTimer = useRef(null);
-
-  const TARGETS = {
-    neutral:     { eyeHeight: 1.0,  mouthCurve:  0,    blush: 0,   sparkle: 0,   browLeft:  0,    browRight:  0    },
-    happy:       { eyeHeight: 0.85, mouthCurve:  1.0,  blush: 0.5, sparkle: 0.3, browLeft:  0.3,  browRight:  0.3  },
-    sad:         { eyeHeight: 0.75, mouthCurve: -0.8,  blush: 0,   sparkle: 0,   browLeft: -0.4,  browRight: -0.4  },
-    angry:       { eyeHeight: 0.7,  mouthCurve: -0.5,  blush: 0,   sparkle: 0,   browLeft: -1.0,  browRight: -1.0  },
-    surprised:   { eyeHeight: 1.4,  mouthCurve: -0.3,  blush: 0.2, sparkle: 0.1, browLeft:  1.0,  browRight:  1.0  },
-    love:        { eyeHeight: 0.9,  mouthCurve:  0.9,  blush: 0.9, sparkle: 0.8, browLeft:  0.4,  browRight:  0.4  },
-    confused:    { eyeHeight: 0.9,  mouthCurve: -0.2,  blush: 0,   sparkle: 0,   browLeft: -0.5,  browRight:  0.5  },
-    sleepy:      { eyeHeight: 0.3,  mouthCurve: -0.1,  blush: 0,   sparkle: 0,   browLeft: -0.2,  browRight: -0.2  },
-    excited:     { eyeHeight: 1.2,  mouthCurve:  1.2,  blush: 0.4, sparkle: 1.0, browLeft:  0.7,  browRight:  0.7  },
-    wink:        { eyeHeight: 1.0,  mouthCurve:  0.7,  blush: 0.3, sparkle: 0.1, browLeft:  0.2,  browRight:  0.6  },
-    playful:     { eyeHeight: 1.0,  mouthCurve:  0.6,  blush: 0.2, sparkle: 0.4, browLeft:  0.5,  browRight: -0.1  },
-    scared:      { eyeHeight: 1.5,  mouthCurve: -0.6,  blush: 0,   sparkle: 0,   browLeft:  0.8,  browRight:  0.8  },
-    bored:       { eyeHeight: 0.55, mouthCurve: -0.15, blush: 0,   sparkle: 0,   browLeft: -0.1,  browRight: -0.1  },
-    proud:       { eyeHeight: 0.85, mouthCurve:  0.8,  blush: 0.1, sparkle: 0.2, browLeft:  0.6,  browRight:  0.6  },
-    embarrassed: { eyeHeight: 0.7,  mouthCurve: -0.1,  blush: 1.0, sparkle: 0,   browLeft: -0.3,  browRight: -0.3  },
-    thinking:    { eyeHeight: 0.9,  mouthCurve:  0.1,  blush: 0,   sparkle: 0,   browLeft: -0.2,  browRight:  0.8  },
-  };
 
   useEffect(() => {
     targetRef.current = TARGETS[emotion] || TARGETS.neutral;

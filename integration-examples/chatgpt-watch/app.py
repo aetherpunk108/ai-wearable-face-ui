@@ -27,7 +27,7 @@ from pathlib import Path
 from typing import Optional
 
 import uvicorn
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel
 
@@ -37,8 +37,6 @@ from websocket_sync import ConnectionManager
 app = FastAPI(title="ChatGPT Watch Demo")
 manager = ConnectionManager()
 app.state.ws_manager = manager
-
-from fastapi import WebSocket, WebSocketDisconnect
 
 
 @app.websocket("/ws/device/{device_id}")
