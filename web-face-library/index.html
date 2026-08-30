@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Wearable Face UI Demo</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="demo-layout">
+      <section>
+        <div id="face-demo"></div>
+      </section>
+
+      <aside class="control-card">
+        <h1>AI Wearable Face UI</h1>
+        <p>Vanilla CSS + SVG animation engine designed to mirror the ESP32 circular display build.</p>
+        <div id="emotion-buttons" class="button-grid"></div>
+
+        <label class="range">
+          Intensity
+          <input id="intensity" type="range" min="0" max="1" step="0.05" value="1" />
+          <span id="intensity-value">1.00</span>
+        </label>
+
+        <label class="toggle">
+          <input id="cursor-toggle" type="checkbox" checked />
+          Enable cursor tracking
+        </label>
+
+        <div class="status-row">
+          <span>Current emotion</span>
+          <strong id="current-emotion" class="status-chip">neutral</strong>
+        </div>
+        <div class="status-row">
+          <span>Preview mode</span>
+          <strong class="status-chip">60 FPS</strong>
+        </div>
+      </aside>
+    </main>
+
+    <script type="module">
+      import FaceUI from './face.js';
+
+      const host = document.getElementById('face-demo');
+      const buttonGrid = document.getElementById('emotion-buttons');
+      const emotionLabel = document.getElementById('current-emotion');
+      const intensityInput = document.getElementById('intensity');
+      const intensityValue = document.getElementById('intensity-value');
+      const cursorToggle = document.getElementById('cursor-toggle');
+
+      let emotionMap;
+      try {
+        emotionMap = await FaceUI.loadEmotionDefinitions('./emotions.json');
+      } catch (error) {
+        console.warn('Falling back to bundled emotion map', error);
+      }
+
+      const face = new FaceUI(host, { emotions: emotionMap || undefined, initialEmotion: 'neutral' }).trackCursor(true);
+      const emotions = Object.keys(emotionMap || face.emotions);
+
+      const setActiveEmotion = (emotion) => {
+        const intensity = Number(intensityInput.value);
+        face.setEmotion(emotion, intensity);
+        emotionLabel.textContent = emotion;
+        [...buttonGrid.querySelectorAll('button')].forEach((button) => {
+          button.classList.toggle('is-active', button.dataset.emotion === emotion);
+        });
+      };
+
+      emotions.forEach((emotion, index) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'emotion-btn';
+        button.dataset.emotion = emotion;
+        button.textContent = emotion;
+        button.addEventListener('click', () => setActiveEmotion(emotion));
+        if (index === 0) button.classList.add('is-active');
+        buttonGrid.appendChild(button);
+      });
+
+      intensityInput.addEventListener('input', () => {
+        intensityValue.textContent = Number(intensityInput.value).toFixed(2);
+        setActiveEmotion(emotionLabel.textContent);
+      });
+
+      cursorToggle.addEventListener('change', () => {
+        face.trackCursor(cursorToggle.checked);
+      });
+
+      intensityValue.textContent = Number(intensityInput.value).toFixed(2);
+    </script>
+  </body>
+</html>
