@@ -1,0 +1,12 @@
+{
+  "name": "ai-wearable-face-ui",
+  "version": "1.0.0",
+  "description": "Circular wearable face animation engine for web dashboards and demos.",
+  "type": "module",
+  "scripts": {
+    "start": "python3 -m http.server 4173",
+    "check": "python3 -c \"import json; json.load(open('emotions.json')); print('emotions.json ok')\""
+  },
+  "keywords": ["emotion", "svg", "face-ui", "wearable", "esp32"],
+  "license": "MIT"
+}

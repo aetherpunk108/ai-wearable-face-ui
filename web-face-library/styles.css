@@ -1,0 +1,238 @@
+:root {
+  --bg: #020617;
+  --panel: rgba(15, 23, 42, 0.85);
+  --text: #e2e8f0;
+  --muted: #94a3b8;
+  --accent: #38bdf8;
+  --glow: rgba(56, 189, 248, 0.4);
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  background: radial-gradient(circle at top, #0f172a, #020617 60%);
+  color: var(--text);
+}
+
+.demo-layout {
+  display: grid;
+  gap: 2rem;
+  grid-template-columns: minmax(320px, 520px) minmax(280px, 420px);
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+}
+
+.face-ui-host {
+  display: grid;
+  place-items: center;
+}
+
+.face-shell {
+  --face-size: min(70vw, 460px);
+  width: var(--face-size);
+  height: var(--face-size);
+  position: relative;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 30%, rgba(255,255,255,0.08), transparent 55%), var(--face-bg, #111827);
+  box-shadow: 0 0 0 10px rgba(255,255,255,0.04), 0 0 40px var(--glow), inset 0 10px 25px rgba(255,255,255,0.04);
+  overflow: hidden;
+  transition: box-shadow 180ms ease, background 180ms ease;
+}
+
+.face-stage {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0 16px rgba(255,255,255,0.08));
+}
+
+.face-particles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.face-particles span {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,255,255,0.95), rgba(255,255,255,0));
+  transform: rotate(var(--particle-angle)) translateY(calc(-1 * var(--face-size) * 0.44));
+  opacity: 0;
+}
+
+.control-card {
+  background: var(--panel);
+  border: 1px solid rgba(148,163,184,0.18);
+  border-radius: 1.25rem;
+  padding: 1.25rem;
+  backdrop-filter: blur(14px);
+  box-shadow: 0 15px 40px rgba(2, 6, 23, 0.3);
+}
+
+.button-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+button.emotion-btn {
+  border: 1px solid rgba(148,163,184,0.24);
+  background: rgba(15, 23, 42, 0.75);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 0.75rem 1rem;
+  cursor: pointer;
+  transition: transform 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
+}
+button.emotion-btn:hover,
+button.emotion-btn.is-active {
+  transform: translateY(-1px);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(56,189,248,0.15);
+}
+
+label.toggle,
+label.range {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  margin-top: 1rem;
+  color: var(--muted);
+}
+
+.status-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(148,163,184,0.16);
+  color: var(--muted);
+}
+
+.status-chip {
+  border-radius: 999px;
+  padding: 0.35rem 0.75rem;
+  background: rgba(56,189,248,0.12);
+  color: var(--text);
+}
+
+.emotion-happy { animation: happyPulse 1.8s ease-in-out infinite; }
+.emotion-angry { animation: angryShake 0.8s linear infinite; }
+.emotion-surprised { animation: surprisePop 1.4s ease-in-out infinite; }
+.emotion-excited { animation: excitedBounce 1s ease-in-out infinite; }
+.emotion-sleepy { animation: sleepyFloat 3.8s ease-in-out infinite; }
+.emotion-confused { animation: confusedTilt 2s ease-in-out infinite; }
+.emotion-love { animation: heartbeat 1.2s ease-in-out infinite; }
+.emotion-thinking { animation: thinkingPulse 2s ease-in-out infinite; }
+.emotion-wink { animation: winkFlash 1.3s ease-in-out infinite; }
+.emotion-sad { animation: sadFloat 2.8s ease-in-out infinite; }
+
+.emotion-happy .face-particles span,
+.emotion-excited .face-particles span,
+.emotion-love .face-particles span,
+.emotion-angry .face-particles span,
+.emotion-surprised .face-particles span,
+.emotion-thinking .face-particles span {
+  animation: sparkle 1.8s linear infinite;
+  animation-delay: calc(var(--particle-index) * 120ms);
+}
+.emotion-angry .face-particles span { animation-name: ember; }
+.emotion-sleepy .face-particles span { animation-name: snore; }
+.emotion-thinking .face-particles span { animation-name: orbit; }
+.emotion-sad .face-particles span,
+.emotion-confused .face-particles span { animation-name: drift; }
+.emotion-love .face-particles span { animation-name: heartBurst; }
+
+@keyframes happyPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.02); }
+}
+@keyframes angryShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-3px); }
+  75% { transform: translateX(3px); }
+}
+@keyframes surprisePop {
+  0%, 100% { transform: scale(1); }
+  35% { transform: scale(1.035); }
+}
+@keyframes excitedBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+@keyframes sleepyFloat {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(6px) scale(0.995); }
+}
+@keyframes confusedTilt {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-2deg); }
+  75% { transform: rotate(2deg); }
+}
+@keyframes heartbeat {
+  0%, 100% { transform: scale(1); }
+  20% { transform: scale(1.03); }
+  40% { transform: scale(1.01); }
+  60% { transform: scale(1.035); }
+}
+@keyframes thinkingPulse {
+  0%, 100% { box-shadow: 0 0 0 10px rgba(255,255,255,0.04), 0 0 40px var(--glow), inset 0 10px 25px rgba(255,255,255,0.04); }
+  50% { box-shadow: 0 0 0 10px rgba(255,255,255,0.04), 0 0 55px var(--glow), inset 0 10px 25px rgba(255,255,255,0.04); }
+}
+@keyframes winkFlash {
+  0%, 100% { filter: brightness(1); }
+  15% { filter: brightness(1.1); }
+}
+@keyframes sadFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(4px); }
+}
+@keyframes sparkle {
+  0% { opacity: 0; transform: rotate(var(--particle-angle)) translateY(calc(-1 * var(--face-size) * 0.3)) scale(0.4); }
+  25% { opacity: 0.8; }
+  100% { opacity: 0; transform: rotate(var(--particle-angle)) translateY(calc(-1 * var(--face-size) * 0.48)) scale(1.25); }
+}
+@keyframes ember {
+  0% { opacity: 0.2; transform: rotate(var(--particle-angle)) translateY(calc(-1 * var(--face-size) * 0.3)) scale(0.35); background: rgba(239,68,68,0.8); }
+  100% { opacity: 0; transform: rotate(var(--particle-angle)) translateY(calc(-1 * var(--face-size) * 0.5)) scale(1.1); background: rgba(248,113,113,0); }
+}
+@keyframes snore {
+  0% { opacity: 0; transform: translate(25%, 25%) scale(0.2); }
+  30% { opacity: 0.65; }
+  100% { opacity: 0; transform: translate(90%, -120%) scale(1.15); }
+}
+@keyframes orbit {
+  0% { opacity: 0.2; transform: rotate(var(--particle-angle)) translateY(calc(-1 * var(--face-size) * 0.2)) scale(0.5); }
+  100% { opacity: 0.8; transform: rotate(calc(var(--particle-angle) + 360deg)) translateY(calc(-1 * var(--face-size) * 0.28)) scale(0.9); }
+}
+@keyframes drift {
+  0% { opacity: 0; transform: translate(-20%, -10%) scale(0.4); }
+  35% { opacity: 0.4; }
+  100% { opacity: 0; transform: translate(50%, 140%) scale(1); }
+}
+@keyframes heartBurst {
+  0% { opacity: 0; transform: rotate(var(--particle-angle)) translateY(calc(-1 * var(--face-size) * 0.16)) scale(0.35); }
+  25% { opacity: 0.9; }
+  100% { opacity: 0; transform: rotate(var(--particle-angle)) translateY(calc(-1 * var(--face-size) * 0.46)) scale(1.1); }
+}
+
+@media (max-width: 980px) {
+  .demo-layout { grid-template-columns: 1fr; }
+  .face-shell { margin-inline: auto; }
+}
